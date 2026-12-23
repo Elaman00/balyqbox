@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balyq Box — меню и отзывы</title>
+<meta name="theme-color" content="#0c1927">
+<style>
+  :root { --red: #f4750e; --deep: #0c1927; --gold: #fb9a1c; --cream: #fff6ec; --ink: #0c1927; --grey: #6b7480; --sand: #ffe2c2; --glow: #ffd09a; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+    padding: 28px 20px 24px; text-align: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 18%, var(--glow) 0, var(--cream) 42%) var(--cream);
+    color: var(--ink);
+  }
+  .logo { width: min(62vw, 260px); height: auto; }
+  .logo.wide { width: min(78vw, 320px); }
+  .addr { margin-top: 6px; color: var(--grey); font-size: 15px; }
+  nav { width: 100%; max-width: 380px; margin-top: 32px; display: grid; gap: 16px; }
+  a.btn {
+    display: block; padding: 20px 16px; border-radius: 16px; text-decoration: none;
+    font-size: 21px; font-weight: 700; border: 2px solid var(--gold);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  }
+  a.btn small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; }
+  .menu { background: var(--red); color: #fff; }
+  .menu small { color: var(--sand); }
+  .promo {
+    position: relative; overflow: hidden; color: #fff; border-color: var(--gold); font-size: 23px;
+    background: linear-gradient(120deg, var(--red), #e8461c, var(--gold), #e8461c, var(--red)) 0 0 / 300% 100%;
+    animation: flow 5s linear infinite, pulse 1.8s ease-in-out infinite;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  }
+  .promo small { color: #fff3d6; font-weight: 600; }
+  .promo::after { /* блик, пробегающий по кнопке */
+    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: skewX(-20deg); animation: shine 2.6s ease-in-out infinite;
+  }
+  .badge {
+    position: absolute; top: 8px; right: 8px; width: 52px; height: 52px;
+    display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 800;
+    background: var(--glow); color: var(--red); text-shadow: none; border: 2px dashed var(--red);
+    animation: wobble 2.6s ease-in-out infinite;
+  }
+  .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px;
+    border-radius: 99px; background: rgba(0, 0, 0, .3); font-size: 13px; font-weight: 600; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #5cff7a; animation: blink 1s infinite; }
+  .live.off i { background: var(--glow); animation: none; }
+  @keyframes flow { to { background-position: 300% 0; } }
+  @keyframes pulse { 50% { transform: scale(1.035); box-shadow: 0 0 0 6px rgba(232, 70, 28, .25), 0 6px 22px rgba(0, 0, 0, .35); } }
+  @keyframes shine { 60%, 100% { left: 130%; } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg) scale(1.08); } }
+  @keyframes blink { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .promo, .promo::after, .badge, .live i { animation: none; } }
+  .review { background: #fff; color: var(--red); }
+  .review small { color: var(--grey); }
+  .stars { color: var(--gold); letter-spacing: 3px; }
+  a.btn:active { transform: translateY(1px); }
+  a.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  footer { margin-top: auto; padding-top: 28px; font-family: Georgia, serif; font-size: 15px; color: var(--grey); }
+</style>
+</head>
+<body>
+  <img class="logo wide" src="logo.webp" alt="Balyq Box" width="800" height="462">
+  <p class="addr">ул. Ильяса Жансугурова, 303, Турксибский р-н</p>
+  <nav>
+    <a class="btn menu" href="menu.html">Меню<small>Мәзір · Menu</small></a>
+    <a class="btn promo" href="akcii.html">Акции<small>Акциялар · Promotions</small>
+      <span class="badge" aria-hidden="true">🎁</span></a>
+    <a class="btn review" href="https://2gis.kz/almaty/firm/70000001118934620/tab/reviews">
+      <span class="stars" aria-hidden="true">★★★★★</span><br>Оставить отзыв<small>Пікір қалдыру · Leave a review · 2ГИС</small></a>
+  </nav>
+  <footer>Спасибо, что помогаете нам стать лучше!</footer>
+<script>
+  // часы акции для индикатора «Сейчас действует»; null — индикатора нет
+  const PROMO = null;
+  const TZ = 5; // Казахстан, UTC+5
+  function promoStatus(now, p) {
+    if (!p || !p.from) return null;
+    const mins = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+    const m = ((now.getUTCHours() + TZ) % 24) * 60 + now.getUTCMinutes();
+    if (m < mins(p.from) || m >= mins(p.to)) return null;
+    const left = mins(p.to) - m;
+    return "Сейчас " + (p.badge || "акция") + " · ещё " + (left >= 60 ? Math.floor(left / 60) + " ч " : "") + (left % 60) + " мин";
+  }
+  const T = { badge: "−20%", from: "11:00", to: "18:00" };
+  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 7, 30)), T) === "Сейчас −20% · ещё 5 ч 30 мин"); // 12:30 Алматы
+  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 13, 0)), T) === null); // 18:00 Алматы — уже нет
+  const live = document.getElementById("live");
+  function tick() {
+    const text = promoStatus(new Date(), PROMO);
+    if (text && live) { live.classList.remove("off"); live.lastElementChild.textContent = text; }
+  }
+  tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>

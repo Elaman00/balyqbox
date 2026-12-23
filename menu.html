@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Меню — Balyq Box</title>
+<meta name="theme-color" content="#0c1927">
+<style>
+  :root { --deep: #0c1927; --gold: #fb9a1c; --sand: #ffe2c2; --ink: #0c1927; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #111; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header {
+    position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: auto 1fr; gap: 6px 8px;
+    align-items: center; padding: 10px; background: var(--deep); border-bottom: 2px solid var(--gold);
+  }
+  header a { color: var(--sand); text-decoration: none; font-size: 26px; padding: 0 8px; line-height: 1; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  #parts { grid-column: 1 / -1; }
+  .row button {
+    padding: 11px 4px; border-radius: 10px; border: 1.5px solid var(--gold); cursor: pointer;
+    background: transparent; color: var(--sand); font: 600 15px/1 inherit; font-family: inherit;
+  }
+  .row button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+  .row button:focus-visible, header a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  main { max-width: 720px; margin: 0 auto; }
+  main img { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./" aria-label="Назад">‹</a>
+  <div class="row" id="langs" role="group" aria-label="Язык меню"></div>
+  <div class="row" id="parts" role="group" aria-label="Раздел меню" hidden></div>
+</header>
+<main id="pages"></main>
+<script src="menu/pages.js"></script>
+<script>
+  // window.MENU = { ru: { kitchen: { pages, w, h }, bar: {...} }, kk: {...} } — пишет render_menu.py
+  const LANGS = { ru: "Русский", kk: "Қазақша", en: "English" };
+  const PARTS = {
+    menu: { ru: "Меню", kk: "Мәзір", en: "Menu" }, kitchen: { ru: "Кухня", kk: "Ас мәзірі", en: "Kitchen" },
+    bar: { ru: "Бар", kk: "Бар", en: "Bar" }, drinks: { ru: "Напитки", kk: "Сусындар", en: "Drinks" },
+  };
+  const PAGE = { ru: "страница", kk: "бет", en: "page" };
+  const main = document.getElementById("pages"), langsEl = document.getElementById("langs"), partsEl = document.getElementById("parts");
+  let lang, part;
+
+  function buttons(el, keys, label, onClick) {
+    el.replaceChildren(...keys.map(k => {
+      const b = document.createElement("button");
+      b.textContent = label(k); b.dataset.key = k; b.onclick = () => onClick(k);
+      return b;
+    }));
+  }
+
+  function show() {
+    const parts = Object.keys(MENU[lang]);
+    if (!MENU[lang][part]) part = parts[0];
+    partsEl.hidden = parts.length < 2;
+    buttons(partsEl, parts, k => (PARTS[k] || {})[lang] || k, k => { part = k; show(); });
+    const p = MENU[lang][part];
+    main.replaceChildren();
+    for (let i = 1; i <= p.pages; i++) {
+      const img = new Image(p.w, p.h);
+      img.src = `menu/${lang}/${part}/${String(i).padStart(2, "0")}.webp`;
+      img.alt = `${(PARTS[part] || {})[lang] || part}, ${PAGE[lang] || "page"} ${i}`;
+      if (i > 2) img.loading = "lazy";
+      main.append(img);
+    }
+    for (const b of document.querySelectorAll(".row button"))
+      b.setAttribute("aria-pressed", b.dataset.key === (b.parentElement === langsEl ? lang : part));
+    document.documentElement.lang = lang;
+    history.replaceState(null, "", `#${lang}-${part}`);
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+
+  const langs = Object.keys(MENU);
+  langsEl.hidden = langs.length < 2;
+  buttons(langsEl, langs, k => LANGS[k] || k.toUpperCase(), k => { lang = k; show(); });
+  // ссылка вида #kk-bar; иначе сохранённый язык или язык телефона
+  const [h1, h2] = location.hash.slice(1).split("-");
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  const phone = (navigator.language || "").slice(0, 2);
+  lang = [h1, saved, phone].find(l => MENU[l]) || (MENU.ru ? "ru" : langs[0]);
+  part = h2;
+  show();
+</script>
+</body>
+</html>
