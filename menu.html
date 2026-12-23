@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="kk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -83,7 +83,7 @@
   let saved = null;
   try { saved = localStorage.getItem("lang"); } catch (e) {}
   const phone = (navigator.language || "").slice(0, 2);
-  lang = [h1, saved, phone].find(l => MENU[l]) || (MENU.ru ? "ru" : langs[0]);
+  lang = [h1, saved].find(l => MENU[l]) || langs[0];
   part = h2;
   show();
 </script>
